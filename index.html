@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EDITZ AI v1.1</title>
+<title>EDITZ AI v1.2</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .app{max-width:520px;margin:auto;height:100dvh;display:flex;flex-direction:column;background:#000}
@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:#00e5d4}input[type=file]{position:abso
 <div id="home"><div class="hlogo">EDITZ <span>AI</span></div><div class="hsub">Edite seus vídeos de um jeito simples</div>
 <label class="hnew" for="media"><span>＋</span>Novo projeto</label>
 <div class="hgrid"><div><b>✂️</b>Dividir</div><div><b>🎚️</b>Ajustar</div><div><b>😀</b>Adesivos</div><div><b>✨</b>Filtros</div></div>
-<h4>Projetos</h4><div id="hproj">Seus projetos aparecem aqui</div><div class="hver">v1.1</div></div>
+<h4>Projetos</h4><div id="hproj">Seus projetos aparecem aqui</div><div class="hver">v1.2</div></div>
 <div id="ed" style="display:none;flex:1;min-height:0;flex-direction:column">
 <header><button class="ic" onclick="if(confirm('Voltar para a tela inicial? O projeto atual será perdido.'))location.reload()">✕</button><button class="res">1080P ⌄</button><button class="exp" onclick="exportProject()">Exportar</button></header>
 <div class="preview" id="pv"><label class="empty" id="empty" for="media"><span class="plus">＋</span><b>Novo projeto</b><small>Toque para abrir a galeria</small></label><img id="img"><video id="vid" playsinline preload="metadata"></video></div>
@@ -77,7 +77,7 @@ input[type=range]{width:100%;accent-color:#00e5d4}input[type=file]{position:abso
 </div>
 <div id="ms"><div class="mh"><button class="back" onclick="closeMusic()">‹</button><input id="mq" type="search" placeholder="Pesquisar música ou artista" oninput="mDeb()" onkeydown="if(event.key==='Enter')searchMusic(this.value)"><button onclick="searchMusic($('mq').value)">🔍</button></div>
 <div class="chips" id="mch"></div><label class="mlocal" for="mdir">📂 Importar pasta inteira (seu pack)</label><input id="mdir" type="file" webkitdirectory multiple onchange="addSongs(event)"><label class="mlocal" for="mfiles">＋ Adicionar músicas soltas</label><input id="mfiles" type="file" multiple accept="audio/*" onchange="addSongs(event)"><div id="mlib"></div><div id="mst">Pesquise nas suas músicas ou escolha um estilo para achar músicas livres (Openverse).</div><div id="mres"></div></div>
-<input id="media" type="file" multiple accept="video/*,image/*" onchange="loadMedia(event)"><input id="audio" type="file" accept="audio/*" onchange="loadAudio(event)">
+<input id="media" type="file" multiple onchange="loadMedia(event)"><input id="audio" type="file" accept="audio/*" onchange="loadAudio(event)">
 </div>
 <script>
 const $=x=>document.getElementById(x),vid=$('vid'),img=$('img'),sc=$('sc'),pv=$('pv'),aud=new Audio(),PPS=50;
@@ -137,4 +137,4 @@ d.onpointerdown=e=>{e.preventDefault();selT=o.id;upd();renderTL();const r=pv.get
 const mv=ev=>{o.x=clamp((ev.clientX-r.left)/r.width*100,0,100);o.y=clamp((ev.clientY-r.top)/r.height*100,0,100);d.style.left=o.x+'%';d.style.top=o.y+'%'};
 const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
 pv.appendChild(d);o.el=d;texts.push(o);selT=o.id;renderTL();upd()}
-function editText(){const o=gT();if(!o){alert('Toque num texto na timeline.');return}const n=prompt('Texto:',o.txt)
+function editText(){const o=gT();if(!o){alert('Toque num texto na timeline.');return}const n=prompt('Texto:',o.txt);if(n){o.txt=n;o.el.textC
