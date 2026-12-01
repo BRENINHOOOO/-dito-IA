@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EDITZ AI v1.0</title>
+<title>EDITZ AI v1.1</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .app{max-width:520px;margin:auto;height:100dvh;display:flex;flex-direction:column;background:#000}
@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:#00e5d4}input[type=file]{position:abso
 <div id="home"><div class="hlogo">EDITZ <span>AI</span></div><div class="hsub">Edite seus vídeos de um jeito simples</div>
 <label class="hnew" for="media"><span>＋</span>Novo projeto</label>
 <div class="hgrid"><div><b>✂️</b>Dividir</div><div><b>🎚️</b>Ajustar</div><div><b>😀</b>Adesivos</div><div><b>✨</b>Filtros</div></div>
-<h4>Projetos</h4><div id="hproj">Seus projetos aparecem aqui</div><div class="hver">v1.0</div></div>
+<h4>Projetos</h4><div id="hproj">Seus projetos aparecem aqui</div><div class="hver">v1.1</div></div>
 <div id="ed" style="display:none;flex:1;min-height:0;flex-direction:column">
 <header><button class="ic" onclick="if(confirm('Voltar para a tela inicial? O projeto atual será perdido.'))location.reload()">✕</button><button class="res">1080P ⌄</button><button class="exp" onclick="exportProject()">Exportar</button></header>
 <div class="preview" id="pv"><label class="empty" id="empty" for="media"><span class="plus">＋</span><b>Novo projeto</b><small>Toque para abrir a galeria</small></label><img id="img"><video id="vid" playsinline preload="metadata"></video></div>
@@ -87,10 +87,14 @@ const fmt=s=>isFinite(s)?String(Math.floor(s/60)).padStart(2,'0')+':'+String(Mat
 const filt=c=>`${c.f} brightness(${c.b}) contrast(${c.c}) saturate(${c.sa})`;
 const cc=()=>clips[cur],gT=()=>texts.find(o=>o.id==selT);
 $('sp-stk').innerHTML=['😀','😍','🔥','❤️','⭐','👍','😂','🎉','💯','✨','🎵','🚀'].map(e=>`<button onclick="addText('${e}')">${e}</button>`).join('');
-function meta(f,u){return new Promise(r=>{if(!f.type.startsWith('video/'))return r(null);const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(1);v.src=u})}
-async function loadMedia(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
-for(const f of fs){const u=URL.createObjectURL(f),d=await meta(f,u),v=d!==null;clips.push({type:v?'video':'image',url:u,name:f.name,d:v?d:30,s:0,e:v?d:3,sp:1,vol:1,f:'',b:1,c:1,sa:1})}
-$('home').style.display='none';$('ed').style.display='flex';$('empty').style.display='none';const first=cur<0;cur=-1;renderTL();seek(first?0:t)}
+function meta(f,u){return new Promise(r=>{if(!f.type.startsWith('video/'))return r(null);const v=document.createElement('video');v.preload='metadata';v.muted=true;v.playsInline=true;v.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';let done=false;const end=x=>{if(done)return;done=true;clearTimeout(tm);v.remove();r(x)};const tm=setTimeout(()=>end(-1),6000);v.onloadedmetadata=()=>end(isFinite(v.duration)&&v.duration>0?v.duration:-1);v.onerror=()=>end(-1);document.body.appendChild(v);v.src=u})}
+async function loadMedia(e){const fs=[...e.target.files];if(!fs.length)return;
+$('home').style.display='none';$('ed').style.display='flex';$('empty').querySelector('b').textContent='Carregando…';
+try{for(const f of fs){const u=URL.createObjectURL(f),d=await meta(f,u),v=d!==null,p=d===-1;clips.push({type:v?'video':'image',url:u,name:f.name,d:v?(p?600:d):30,s:0,e:v?(p?600:d):3,pend:p,sp:1,vol:1,f:'',b:1,c:1,sa:1})}}
+catch(x){alert('Erro ao carregar: '+x)}
+e.target.value='';$('empty').style.display=clips.length?'none':'flex';$('empty').querySelector('b').textContent='Novo projeto';
+if(!clips.length)return;const first=cur<0;cur=-1;renderTL();seek(first?0:t)}
+vid.onloadedmetadata=()=>{const c=cc();if(c&&c.type==='video'&&c.pend&&isFinite(vid.duration)){c.d=c.e=vid.duration;c.pend=false;renderTL();upd()}};
 function setVT(v){if(vid.readyState>=1)vid.currentTime=v;else vid.addEventListener('loadedmetadata',()=>vid.currentTime=v,{once:true})}
 function showClip(i,lc){const c=clips[i],ch=i!==cur;cur=i;const vd=c.type==='video';vid.style.display=vd?'block':'none';img.style.display=vd?'none':'block';vid.style.filter=img.style.filter=filt(c);
 if(vd){if(vid.dataset.u!==c.url){vid.dataset.u=c.url;vid.src=c.url}vid.playbackRate=c.sp;vid.volume=c.vol;setVT(c.s+lc*c.sp);if(playing)vid.play().catch(()=>{})}
@@ -133,9 +137,4 @@ d.onpointerdown=e=>{e.preventDefault();selT=o.id;upd();renderTL();const r=pv.get
 const mv=ev=>{o.x=clamp((ev.clientX-r.left)/r.width*100,0,100);o.y=clamp((ev.clientY-r.top)/r.height*100,0,100);d.style.left=o.x+'%';d.style.top=o.y+'%'};
 const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
 pv.appendChild(d);o.el=d;texts.push(o);selT=o.id;renderTL();upd()}
-function editText(){const o=gT();if(!o){alert('Toque num texto na timeline.');return}const n=prompt('Texto:',o.txt);if(n){o.txt=n;o.el.textContent=n;renderTL()}}
-function tMark(k){const o=gT();if(!o)return;if(k==='s')o.s=clamp(t,0,o.e-.3);else o.e=Math.max(t,o.s+.3);renderTL();upd()}
-function tCol(c){const o=gT();if(o){o.col=c;o.el.style.color=c}}
-function tSize(v){const o=gT();if(o){o.size=+v;o.el.style.fontSize=v+'px'}}
-function delText(){const o=gT();if(!o)return;o.el.remove();texts=texts.filter(x=>x!==o);selT=-1;renderTL();upd()}
-function openSub(id){if(['edit','adj','filter','speed'].includes(id)&&cur<0){alert('Adicione um vídeo ou foto primeiro.');return}$('tbar').style.display='none';$('sub').style.display='flex';document.querySelectorAll('.sp').forEach(x=>x.style.display='none');$('sp-'+id).style.d
+function editText(){const o=gT();if(!o){alert('Toque num texto na timeline.');return}const n=prompt('Texto:',o.txt)
